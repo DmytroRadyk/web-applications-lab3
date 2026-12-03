@@ -4,7 +4,7 @@
 
 ## Локальний запуск
 
-Потрібен Ruby 3.3 і Bundler. На Windows використовуйте RubyInstaller з Devkit.
+Потрібен Ruby 3.3.14 і Bundler. На Windows використовуйте RubyInstaller з Devkit. Застосунок використовує Rails 8.1.4.1 із сумісними налаштуваннями Rails 7.2.
 
 ~~~sh
 bundle install
@@ -34,7 +34,15 @@ bundle exec rails zeitwerk:check
 bundle exec rails assets:precompile
 ~~~
 
-Локально: **12 тестів, 72 assertions, 0 failures/errors/skips**. Перевірено CRUD, права гостя/автора/іншого користувача, спробу підміни автора, український пошук, валідації, реєстрацію, вхід/вихід, неправильний пароль та лист відновлення. Автозавантаження й assets успішні; основні сторінки також перевірені в браузері. Шаблон GitHub Actions наведено в `docs/github-actions.example.yml`; він не активований.
+Тести перевіряють CRUD, права гостя/автора/іншого користувача, спробу підміни автора, український пошук, валідації, реєстрацію, вхід/вихід, неправильний пароль та лист відновлення.
+
+## CI/CD та аналіз безпеки
+
+Активний workflow — `.github/workflows/ci.yml`. Кожен push у `main`, pull request та щотижневий запуск перевіряють код через Brakeman, залежності через bundler-audit, виконують Rails-тести та компілюють production assets. Помилка будь-якої перевірки блокує публікацію.
+
+Render підключений до `main` публічного `DmytroRadyk/web-applications-lab3` у режимі `After CI Checks Pass`: після push він чекає успішних GitHub Actions, збирає сайт, виконує міграції та оновлює застосунок. У Classroom зберігаються зданий код і CI; щоб оновити сайт після подальших змін, їх потрібно також завантажити в публічний репозиторій. Окремі ключі чи токени між репозиторіями не потрібні.
+
+Dependabot перевіряє оновлення ґемів та Actions щодня. У публічному репозиторії додатково ввімкнені GitHub CodeQL та Dependabot alerts. Для ввімкнення цих функцій у приватному Classroom-репозиторії потрібні права адміністратора організації та відповідний план GitHub; Brakeman і bundler-audit працюють без них у CI.
 
 ## Деплой на Render
 
@@ -49,3 +57,7 @@ bundle exec rails assets:precompile
 Для листів відновлення на реальному домені потрібно задати `MAILER_FROM`, `SMTP_ADDRESS`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`; хост береться з `RENDER_EXTERNAL_HOSTNAME` або `APP_HOST`. У development листи видно в `log/development.log`, у тестах використовується тестова доставка. Реальні SMTP-секрети в репозиторій не додавайте. Приклад назв змінних — `.env.example`.
 
 Публічна URL-адреса з’явиться після авторизації Render та успішного деплою; сам файл Blueprint не означає, що сайт уже розгорнуто.
+
+## Розгорнутий сайт
+
+https://castles-of-ukraine.onrender.com

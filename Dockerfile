@@ -1,4 +1,4 @@
-FROM ruby:3.3.13-slim
+FROM ruby:3.3.14-slim
 WORKDIR /rails
 RUN apt-get update -qq && apt-get install --no-install-recommends -y build-essential git libpq-dev libyaml-dev libffi-dev pkg-config && rm -rf /var/lib/apt/lists/*
 ENV RAILS_ENV=production BUNDLE_WITHOUT=development:test

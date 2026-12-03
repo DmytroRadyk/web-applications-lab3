@@ -9,6 +9,8 @@ services:
     runtime: ruby
     plan: free
     buildCommand: bash bin/render-build.sh
+    branch: main
+    autoDeployTrigger: checksPass
     startCommand: bundle exec puma -C config/puma.rb
     healthCheckPath: /up
     envVars:
