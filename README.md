@@ -44,7 +44,7 @@ bundle exec rails assets:precompile
 
 Активний workflow — `.github/workflows/ci.yml`. Кожен push у `main`, pull request та щотижневий запуск перевіряють код через Brakeman, залежності через bundler-audit, виконують Rails-тести та компілюють production assets. Помилка будь-якої перевірки блокує публікацію.
 
-Render підключений до `main` публічного `DmytroRadyk/web-applications-lab3` у режимі `After CI Checks Pass`: після push він чекає успішних GitHub Actions, збирає сайт, виконує міграції та оновлює застосунок. У Classroom зберігаються зданий код і CI; щоб оновити сайт після подальших змін, їх потрібно також завантажити в публічний репозиторій. Окремі ключі чи токени між репозиторіями не потрібні.
+Після успішного CI у `main` Classroom workflow передає перевірений коміт у гілку `classroom-deploy` публічного `DmytroRadyk/web-applications-lab3`. Render слідкує за цією гілкою в режимі `After CI Checks Pass`, збирає сайт, виконує міграції та оновлює застосунок. Достатньо завантажити зміни в Classroom; копіювати їх вручну не потрібно. Окремий SSH deploy key з правом запису лише в публічний репозиторій третьої лабораторної зберігається в секреті Classroom Actions `RENDER_MIRROR_DEPLOY_KEY` і не потрапляє в Git.
 
 Dependabot перевіряє оновлення ґемів та Actions щодня. У публічному репозиторії додатково ввімкнені GitHub CodeQL та Dependabot alerts. Для ввімкнення цих функцій у приватному Classroom-репозиторії потрібні права адміністратора організації та відповідний план GitHub; Brakeman і bundler-audit працюють без них у CI.
 
