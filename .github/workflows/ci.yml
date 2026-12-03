@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  push:
+    branches: [main, classroom-deploy]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 6 * * 1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  security:
+    name: Security (Brakeman and dependency audit)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+      - run: bundle exec brakeman --no-pager
+      - run: bundle exec bundle-audit check --update
+
+  test:
+    name: Tests and production assets
+    runs-on: ubuntu-latest
+    env:
+      RAILS_ENV: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+      - run: bundle exec rails db:prepare test
+      - name: Compile production assets
+        run: bundle exec rails assets:precompile
+        env:
+          RAILS_ENV: production
+          SECRET_KEY_BASE_DUMMY: '1'
+
+  deploy:
+    name: Publish verified commit for Render
+    needs: [security, test]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'csn-classroom-26-27/web-applications-ror-lab-3-dmytroradyk'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Push tested commit to deployment branch
+        env:
+          DEPLOY_KEY: ${{ secrets.RENDER_MIRROR_DEPLOY_KEY }}
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$DEPLOY_KEY"
+          install -m 700 -d "$HOME/.ssh"
+          gh api meta --jq '.ssh_keys[] | "github.com " + .' > "$HOME/.ssh/known_hosts"
+          printf '%s\n' "$DEPLOY_KEY" > "$HOME/.ssh/render_deploy"
+          chmod 600 "$HOME/.ssh/render_deploy"
+          trap 'rm -f "$HOME/.ssh/render_deploy"' EXIT
+          export GIT_SSH_COMMAND="ssh -i $HOME/.ssh/render_deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes"
+          git push git@github.com:DmytroRadyk/web-applications-lab3.git HEAD:refs/heads/classroom-deploy
