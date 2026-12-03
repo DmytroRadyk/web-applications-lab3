@@ -1,5 +1,9 @@
 # Лабораторна робота №3 — «Спадщина: Замки України»
 
+[![CI](https://github.com/DmytroRadyk/web-applications-lab3/actions/workflows/ci.yml/badge.svg)](https://github.com/DmytroRadyk/web-applications-lab3/actions/workflows/ci.yml)
+
+Перевірено в CI: **12 тестів, 83 assertions, 0 failures/errors/skips**, production assets, Brakeman та bundler-audit.
+
 Тематичний Rails-сайт за [завданням](https://github.com/csn-classroom-26-27/web-applications-lab3). Публічний каталог замків, власні записи користувачів, реєстрація/вхід через Devise та Bootstrap 5 із Sass.
 
 ## Локальний запуск
