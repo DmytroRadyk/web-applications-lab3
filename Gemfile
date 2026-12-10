@@ -14,5 +14,5 @@ group :development, :test do
   gem "bundler-audit", "~> 0.9", require: false
 end
 group :production do
-  gem "pg", "~> 1.5"
+  gem "pg", "~> 1.7"
 end
