@@ -145,8 +145,8 @@ GEM
     nokogiri (1.19.7-x86_64-linux-gnu)
       racc (~> 1.4)
     orm_adapter (0.5.0)
-    pg (1.7.0-x64-mingw-ucrt)
-    pg (1.7.0-x86_64-linux)
+    pg (1.7.1-x64-mingw-ucrt)
+    pg (1.7.1-x86_64-linux)
     popper_js (2.11.8)
     pp (0.6.4)
       prettyprint
@@ -256,7 +256,7 @@ DEPENDENCIES
   bundler-audit (~> 0.9)
   devise (~> 5.0)
   jbuilder
-  pg (~> 1.5)
+  pg (~> 1.7)
   puma (~> 7.0)
   rails (~> 8.1.4, >= 8.1.4.1)
   sassc-rails
