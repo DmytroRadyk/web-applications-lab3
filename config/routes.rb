@@ -1,6 +1,8 @@
 Rails.application.routes.draw do
   root "castles#index"
-  resources :castles
+  resources :castles do
+    get :photo, on: :member
+  end
   devise_for :users
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 

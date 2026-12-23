@@ -1,11 +1,11 @@
 class CastlesController < ApplicationController
-  before_action :authenticate_user!, except: %i[index show]
-  before_action :set_castle, only: %i[show]
+  before_action :authenticate_user!, except: %i[index show photo]
+  before_action :set_castle, only: %i[show photo]
   before_action :set_owned_castle, only: %i[edit update destroy]
 
   def index
     @regions = Castle.distinct.order(:region).pluck(:region)
-    @castles = Castle.includes(:user).order(created_at: :desc)
+    @castles = Castle.includes(:user, :photo_reference).order(created_at: :desc)
     @castles = @castles.where(region: params[:region]) if params[:region].present?
     if params[:q].present?
       query = "%#{Castle.sanitize_sql_like(params[:q].strip.downcase)}%"
@@ -14,6 +14,13 @@ class CastlesController < ApplicationController
   end
 
   def show; end
+
+  def photo
+    photo = @castle.castle_photo
+    return head :not_found unless photo
+
+    send_data photo.data, type: photo.content_type, disposition: "inline", filename: "castle-photo"
+  end
   def new
     @castle = current_user.castles.new
   end
@@ -50,6 +57,6 @@ class CastlesController < ApplicationController
     head :forbidden unless @castle.user_id == current_user.id
   end
   def castle_params
-    params.require(:castle).permit(:name, :region, :location, :description, :built_year)
+    params.require(:castle).permit(:name, :region, :location, :description, :built_year, :photo_upload)
   end
 end

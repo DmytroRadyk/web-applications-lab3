@@ -77,4 +77,30 @@ class CastlesControllerTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_entity
     assert_nil @castle.reload.built_year
   end
+
+  test "owner can upload a photo and guests can see it in the catalog" do
+    sign_in users(:one)
+    upload = Rack::Test::UploadedFile.new(Rails.root.join("public/castle-photos/lutsk.jpg"), "image/jpeg")
+    post castles_url, params: { castle: @attributes.merge(photo_upload: upload) }
+    castle = Castle.order(:id).last
+    assert_redirected_to castle_url(castle)
+
+    sign_out users(:one)
+    get castles_url
+    assert_select "img[src=?]", photo_castle_path(castle)
+    get photo_castle_url(castle)
+    assert_response :success
+    assert_equal "image/jpeg", response.media_type
+    assert_equal File.binread(upload.path), response.body.b
+  end
+
+  test "non-image upload is rejected without changing the castle" do
+    sign_in users(:one)
+    upload = Rack::Test::UploadedFile.new(Rails.root.join("public/castle.svg"), "image/jpeg")
+    patch castle_url(@castle), params: { castle: { name: "Змінено", photo_upload: upload } }
+    assert_response :unprocessable_entity
+    assert_select "[role=alert]", /JPEG/
+    assert_not_equal "Змінено", @castle.reload.name
+    assert_nil @castle.castle_photo
+  end
 end

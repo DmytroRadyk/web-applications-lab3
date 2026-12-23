@@ -10,7 +10,14 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_11_05_084000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_23_000000) do
+  create_table "castle_photos", force: :cascade do |t|
+    t.integer "castle_id", null: false
+    t.binary "data", null: false
+    t.string "content_type", null: false
+    t.index ["castle_id"], name: "index_castle_photos_on_castle_id", unique: true
+  end
+
   create_table "castles", force: :cascade do |t|
     t.string "name"
     t.string "region"
@@ -36,5 +43,6 @@ ActiveRecord::Schema[7.2].define(version: 2026_11_05_084000) do
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
   end
 
+  add_foreign_key "castle_photos", "castles", on_delete: :cascade
   add_foreign_key "castles", "users"
 end

@@ -21,6 +21,7 @@ module CastlesHelper
   }.freeze
 
   def castle_photo(castle)
+    return { path: photo_castle_path(castle) } if castle.photo_reference
     PHOTOS[[castle.name, castle.location]]
   end
 end

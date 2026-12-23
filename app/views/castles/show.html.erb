@@ -1,10 +1,12 @@
 <% content_for :title, @castle.name %><div class="container py-4"><%= link_to "← До колекції", castles_path %><% if (photo = castle_photo(@castle)) %>
   <figure class="mt-4 mb-4">
     <%= image_tag photo.fetch(:path), class: "castle-detail-photo", alt: @castle.name %>
+    <% if photo[:source] %>
     <figcaption class="small text-secondary mt-2">
       Фото: <%= link_to photo.fetch(:author), photo.fetch(:source) %> ·
       <%= link_to "Ліцензія Creative Commons", photo.fetch(:license) %>
     </figcaption>
+    <% end %>
   </figure>
 <% else %>
   <div class="detail-cover mt-4 mb-4" aria-hidden="true"></div>
