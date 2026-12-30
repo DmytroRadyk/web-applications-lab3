@@ -9,7 +9,7 @@ gem "devise", "~> 5.0"
 gem "bootstrap", "~> 5.3"
 gem "sassc-rails"
 group :development, :test do
-  gem "sqlite3", "~> 2.0"
+  gem "sqlite3", "~> 2.12"
   gem "brakeman", "~> 8.1", require: false
   gem "bundler-audit", "~> 0.9", require: false
 end
